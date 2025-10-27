@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Espace - Galerie{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1><i class="fas fa-user-circle"></i> Mon Espace Utilisateur</h1>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-user"></i> Mon Profil</h4>
+                </div>
+                <div class="card-body">
+                    {% if user.is_authenticated %}
+                        <p><strong>Bienvenue, {{ user.get_full_name|default:user.username }} !</strong></p>
+                        <p class="text-muted">Email: {{ user.email }}</p>
+                        <p class="text-muted">
+                            Role: 
+                            {% if user.profile.role == 'admin' %}
+                                <span class="badge bg-danger">Administrateur</span>
+                            {% else %}
+                                <span class="badge bg-primary">Utilisateur</span>
+                            {% endif %}
+                        </p>
+                        <hr>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'user_management:profile' user.id %}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Modifier mon profil
+                            </a>
+                        </div>
+                    {% else %}
+                        <p>Vous n'etes pas connecte.</p>
+                        <a href="{% url 'user_management:login' %}" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-images"></i> Mes Creations</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Vos oeuvres d'art generees par IA apparaitront ici.</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Fonctionnalite en cours de developpement
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="fas fa-heart"></i> Mes Favoris</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Les oeuvres que vous avez aimees apparaitront ici.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-bell"></i> Notifications</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Vos notifications apparaitront ici.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

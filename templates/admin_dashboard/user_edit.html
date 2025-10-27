@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier - {{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:user_detail' profile_user.id %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+    
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark">
+            <h3><i class="fas fa-edit"></i> Modifier l'utilisateur: {{ profile_user.username }}</h3>
+        </div>
+        <div class="card-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <h5 class="mb-3">Informations de base</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="first_name" class="form-label">Prenom</label>
+                        <input type="text" class="form-control" id="first_name" name="first_name" 
+                               value="{{ profile_user.first_name }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="last_name" class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="last_name" name="last_name" 
+                               value="{{ profile_user.last_name }}">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           value="{{ profile_user.email }}" required>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Parametres du compte</h5>
+                
+                <div class="mb-3">
+                    <label for="role" class="form-label">Role</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="user" {% if profile_user.profile.role == 'user' %}selected{% endif %}>
+                            Utilisateur
+                        </option>
+                        <option value="admin" {% if profile_user.profile.role == 'admin' %}selected{% endif %}>
+                            Administrateur
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                           {% if profile_user.is_active %}checked{% endif %}>
+                    <label class="form-check-label" for="is_active">
+                        Compte actif
+                    </label>
+                </div>
+                
+                <hr>
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-save"></i> Enregistrer les modifications
+                    </button>
+                    <a href="{% url 'admin_dashboard:user_detail' profile_user.id %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

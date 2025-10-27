@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ artwork.title }} - Analyse des Émotions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .emotion-card {
+        margin-bottom: 1.5rem;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+    }
+    
+    .emotion-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    
+    .emotion-header {
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .emotion-bar {
+        height: 25px;
+        border-radius: 0.25rem;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+    
+    .emotion-bar-fill {
+        height: 100%;
+        border-radius: 0.25rem;
+        transition: width 1s ease-in-out;
+    }
+    
+    .emotion-bar-label {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #fff;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .emotion-bar-score {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #fff;
+        font-weight: bold;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+    
+    .emotion-joy { background-color: #FFC107; }
+    .emotion-sadness { background-color: #17A2B8; }
+    .emotion-anger { background-color: #DC3545; }
+    .emotion-surprise { background-color: #28A745; }
+    .emotion-fear { background-color: #6C757D; }
+    .emotion-disgust { background-color: #343A40; }
+    .emotion-neutral { background-color: #6C757D; }
+    .emotion-nostalgia { background-color: #6F42C1; }
+    .emotion-calmness { background-color: #007BFF; }
+    
+    .analysis-section {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+    }
+    
+    .analysis-tabs {
+        margin-bottom: 1rem;
+    }
+    
+    .analysis-tab {
+        padding: 0.5rem 1rem;
+        margin-right: 0.5rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        background-color: #e9ecef;
+        border: none;
+        transition: all 0.3s;
+    }
+    
+    .analysis-tab.active {
+        background-color: #007BFF;
+        color: #fff;
+    }
+    
+    .analysis-content {
+        display: none;
+    }
+    
+    .analysis-content.active {
+        display: block;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        display: none;
+    }
+    
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #3498db;
+        border-radius: 50%;
+        animation: spin 2s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card emotion-card">
+                <div class="card-header emotion-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="card-title">{{ artwork.title }}</h1>
+                            <p class="card-subtitle mb-2 text-muted">par {{ artwork.artist.username }}</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'galerie_management:artwork_detail' artwork.id %}" class="btn btn-secondary">Retour à l'œuvre</a>
+                            {% if user.is_authenticated %}
+                                <button id="analyze-emotion-btn" class="btn btn-info" data-artwork-id="{{ artwork.id }}">
+                                    <i class="fas fa-sync-alt"></i> Ré-analyser les émotions
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row no-gutters">
+                    <div class="col-md-6">
+                        <img src="{{ artwork.image.url }}" class="img-fluid" alt="{{ artwork.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card-body">
+                            <h3 class="mb-4">Émotions détectées</h3>
+                            
+                            {% if emotions %}
+                                <div id="emotion-bars">
+                                    {% for ae in emotions %}
+                                        <div class="emotion-bar">
+<div class="emotion-bar-fill emotion-{{ ae.emotion.name }}" style="width: {{ ae.score_percentage|floatformat:2 }}%;²>
+                                                <span class="emotion-bar-label">{{ ae.emotion.name|capfirst }}</span>
+                                                <span class="emotion-bar-score">{{ ae.score_percentage|floatformat:2 }}%</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <div class="analysis-section mt-4">
+                                    <h4>Analyse détaillée</h4>
+                                    <p>Cette analyse est basée sur plusieurs facteurs, notamment les caractéristiques visuelles profondes, les couleurs dominantes et la composition de l'œuvre.</p>
+                                    
+                                    <div class="analysis-tabs">
+                                        <button class="analysis-tab active" data-target="combined">Combinée</button>
+                                        <button class="analysis-tab" data-target="color">Couleurs</button>
+                                        <button class="analysis-tab" data-target="composition">Composition</button>
+                                    </div>
+                                    
+                                    <div id="analysis-content-combined" class="analysis-content active">
+                                        <p>L'analyse combinée intègre tous les aspects de l'œuvre pour déterminer les émotions dominantes.</p>
+                                        <div id="combined-analysis-content">
+                                            <!-- Filled by JavaScript when re-analyzing -->
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="analysis-content-color" class="analysis-content">
+                                        <p>L'analyse des couleurs examine les teintes dominantes et leur impact émotionnel.</p>
+                                        <div id="color-analysis-content">
+                                            <!-- Filled by JavaScript when re-analyzing -->
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="analysis-content-composition" class="analysis-content">
+                                        <p>L'analyse de composition évalue le contraste, la luminosité, la densité des contours et la symétrie.</p>
+                                        <div id="composition-analysis-content">
+                                            <!-- Filled by JavaScript when re-analyzing -->
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info">
+                                    <p>Aucune émotion n'a encore été analysée pour cette œuvre.</p>
+                                    {% if user.is_authenticated %}
+                                        <p>Cliquez sur "Ré-analyser les émotions" pour lancer l'analyse.</p>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a href="{% url 'art_emotion:emotion_gallery' %}" class="btn btn-primary">
+                    <i class="fas fa-images"></i> Explorer la galerie des émotions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Tab switching
+        const tabs = document.querySelectorAll('.analysis-tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Hide all content
+                const contents = document.querySelectorAll('.analysis-content');
+                contents.forEach(c => c.classList.remove('active'));
+                
+                // Show content for clicked tab
+                const targetId = 'analysis-content-' + this.dataset.target;
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+        
+        // Emotion analysis
+        const analyzeBtn = document.getElementById('analyze-emotion-btn');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        
+        if (analyzeBtn) {
+            analyzeBtn.addEventListener('click', function() {
+                const artworkId = this.dataset.artworkId;
+                const url = `/emotions/analyze/${artworkId}/`;
+                
+                // Show loading overlay
+                loadingOverlay.style.display = 'flex';
+                
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // Hide loading overlay
+                    loadingOverlay.style.display = 'none';
+                    
+                    if (data.status === 'success') {
+                        // Update the emotion bars
+                        updateEmotionBars(data.emotions);
+                        
+                        // Update the detailed analysis if available
+                        if (data.detailed_results) {
+                            updateDetailedAnalysis(data.detailed_results);
+                        }
+                    } else {
+                        alert('Erreur lors de l\'analyse des émotions: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    // Hide loading overlay
+                    loadingOverlay.style.display = 'none';
+                    
+                    console.error('Error:', error);
+                    alert('Une erreur inattendue s\'est produite lors de l\'analyse.');
+                });
+            });
+        }
+        
+        function updateEmotionBars(emotions) {
+            const emotionBarsContainer = document.getElementById('emotion-bars');
+            if (!emotionBarsContainer) return;
+            
+            // Clear existing bars
+            emotionBarsContainer.innerHTML = '';
+            
+            // Add new bars
+            emotions.forEach(emotion => {
+                const barHtml = `
+                    <div class="emotion-bar">
+                        <div class="emotion-bar-fill emotion-${emotion.emotion}" style="width: ${emotion.score * 100}%">
+                            <span class="emotion-bar-label">${capitalizeFirstLetter(emotion.emotion)}</span>
+                            <span class="emotion-bar-score">${emotion.score.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+                emotionBarsContainer.innerHTML += barHtml;
+            });
+        }
+        
+        function updateDetailedAnalysis(detailedResults) {
+            // Update combined analysis
+            updateAnalysisContent('combined', detailedResults.combined);
+            
+            // Update color analysis
+            updateAnalysisContent('color', detailedResults.color);
+            
+            // Update composition analysis
+            updateAnalysisContent('composition', detailedResults.composition);
+        }
+        
+        function updateAnalysisContent(type, data) {
+            const container = document.getElementById(`${type}-analysis-content`);
+            if (!container) return;
+            
+            // Clear existing content
+            container.innerHTML = '';
+            
+            // Add new content
+            data.forEach(item => {
+                const itemHtml = `
+                    <div class="emotion-bar">
+                        <div class="emotion-bar-fill emotion-${item.emotion}" style="width: ${item.score * 100}%">
+                            <span class="emotion-bar-label">${capitalizeFirstLetter(item.emotion)}</span>
+                            <span class="emotion-bar-score">${item.score.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += itemHtml;
+            });
+        }
+        
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

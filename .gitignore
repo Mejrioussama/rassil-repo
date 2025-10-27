@@ -1,0 +1,233 @@
+# ===============================
+# Python
+# ===============================
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+__pycache__/
+*.pyc
+
+# ===============================
+# Django
+# ===============================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Media files (uploaded user content)
+/media/profiles/*
+/media/artworks/*
+!/media/profiles/.gitkeep
+!/media/artworks/.gitkeep
+
+# Static files (collected)
+/staticfiles/
+/static_root/
+
+# Migrations (garder seulement __init__.py)
+*/migrations/[0-9]*.py
+*/migrations/[0-9]*.pyc
+
+# ===============================
+# Environnement virtuel
+# ===============================
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+*.virtualenv
+
+# ===============================
+# Fichiers sensibles
+# ===============================
+.env
+.env.local
+.env.production
+.env.development
+.env.staging
+*.pem
+*.key
+*.crt
+secrets.json
+
+# ===============================
+# IDEs & Editeurs
+# ===============================
+# VSCode
+.vscode/
+*.code-workspace
+
+# PyCharm / IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ===============================
+# Système d'exploitation
+# ===============================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ===============================
+# Celery & Task Queue
+# ===============================
+celerybeat-schedule
+celerybeat.pid
+celery-schedule
+*.celerybeat
+
+# ===============================
+# Tests & Coverage
+# ===============================
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ===============================
+# Node & Frontend
+# ===============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ===============================
+# Jupyter Notebook
+# ===============================
+.ipynb_checkpoints
+*.ipynb
+
+# ===============================
+# Docker
+# ===============================
+docker-compose.override.yml
+.dockerignore
+
+# ===============================
+# Base de données PostgreSQL
+# ===============================
+*.sql
+*.dump
+*.backup
+pgdata/
+
+# ===============================
+# Logs
+# ===============================
+*.log
+logs/
+*.log.*
+
+# ===============================
+# Documentation temporaire
+# ===============================
+docs/_build/
+site/
+
+# ===============================
+# Fichiers temporaires
+# ===============================
+*.tmp
+*.temp
+*.bak
+*.swp
+.cache/
+
+# ===============================
+# Python Tools
+# ===============================
+.python-version
+.ropeproject
+.spyderproject
+.spyproject
+pyrightconfig.json
+
+# ===============================
+# CI/CD
+# ===============================
+.github/workflows/secrets/
+.gitlab-ci-local/
+
+# ===============================
+# Galerie Project Specific
+# ===============================
+# Documentation de travail (garder les docs principaux)
+NOTES.md
+TODO_PRIVATE.md
+SCRATCHPAD.md
+
+# Fichiers de test locaux
+test_uploads/
+test_media/
+
+# Sauvegardes locales
+backups/
+*.backup

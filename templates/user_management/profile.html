@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Profil - {{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="row">
+        <!-- Carte de profil -->
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    {% if profile_user.profile.avatar %}
+                        <img src="{{ profile_user.profile.avatar.url }}" alt="Avatar" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px; font-size: 48px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h3>{{ profile_user.get_full_name }}</h3>
+                    <p class="text-muted">@{{ profile_user.username }}</p>
+                    
+                    {% if profile_user.profile.role == 'admin' %}
+                        <span class="badge bg-danger">
+                            <i class="fas fa-crown"></i> Administrateur
+                        </span>
+                    {% else %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-user"></i> Utilisateur
+                        </span>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="text-start">
+                        <p><i class="fas fa-envelope"></i> {{ profile_user.email }}</p>
+                        {% if profile_user.profile.phone %}
+                            <p><i class="fas fa-phone"></i> {{ profile_user.profile.phone }}</p>
+                        {% endif %}
+                        {% if profile_user.profile.date_of_birth %}
+                            <p><i class="fas fa-birthday-cake"></i> {{ profile_user.profile.date_of_birth }}</p>
+                        {% endif %}
+                        <p><i class="fas fa-calendar"></i> Membre depuis {{ profile_user.date_joined|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informations et modification -->
+        <div class="col-md-8">
+            {% if is_own_profile %}
+                <!-- Formulaire de modification -->
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4><i class="fas fa-edit"></i> Modifier mon profil</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <h5 class="mb-3">Informations personnelles</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                                        Prenom
+                                    </label>
+                                    {{ user_form.first_name }}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                                        Nom
+                                    </label>
+                                    {{ user_form.last_name }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.email.id_for_label }}" class="form-label">
+                                    Email
+                                </label>
+                                {{ user_form.email }}
+                            </div>
+                            
+                            <hr>
+                            
+                            <h5 class="mb-3">Profil supplementaire</h5>
+                            
+                            <div class="mb-3">
+                                <label for="{{ profile_form.bio.id_for_label }}" class="form-label">
+                                    Biographie
+                                </label>
+                                {{ profile_form.bio }}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ profile_form.phone.id_for_label }}" class="form-label">
+                                        Telephone
+                                    </label>
+                                    {{ profile_form.phone }}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ profile_form.date_of_birth.id_for_label }}" class="form-label">
+                                        Date de naissance
+                                    </label>
+                                    {{ profile_form.date_of_birth }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ profile_form.avatar.id_for_label }}" class="form-label">
+                                    Photo de profil
+                                </label>
+                                {{ profile_form.avatar }}
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Enregistrer les modifications
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Vue publique du profil -->
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h4><i class="fas fa-user"></i> A propos</h4>
+                    </div>
+                    <div class="card-body">
+                        {% if profile_user.profile.bio %}
+                            <p>{{ profile_user.profile.bio }}</p>
+                        {% else %}
+                            <p class="text-muted">Aucune biographie disponible.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

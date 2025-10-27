@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des utilisateurs - Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1><i class="fas fa-users"></i> Gestion des utilisateurs</h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- Filtres et recherche -->
+    <div class="card shadow mt-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <label for="search" class="form-label">Rechercher</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ search_query }}" placeholder="Nom, email, username...">
+                </div>
+                <div class="col-md-4">
+                    <label for="role" class="form-label">Filtrer par role</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="">Tous</option>
+                        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrateurs</option>
+                        <option value="user" {% if role_filter == 'user' %}selected{% endif %}>Utilisateurs</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Liste des utilisateurs -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-primary text-white">
+            <h4><i class="fas fa-list"></i> Liste des utilisateurs ({{ users.count }})</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Nom complet</th>
+                            <th>Role</th>
+                            <th>Statut</th>
+                            <th>Inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr {% if not user.is_active %}class="table-secondary"{% endif %}>
+                            <td>{{ user.id }}</td>
+                            <td>
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.get_full_name|default:"-" }}</td>
+                            <td>
+                                {% if user.profile.role == 'admin' %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-crown"></i> Admin
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-user"></i> User
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'admin_dashboard:user_detail' user.id %}" 
+                                       class="btn btn-sm btn-info" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:user_edit' user.id %}" 
+                                       class="btn btn-sm btn-warning" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:toggle_user_status' user.id %}" 
+                                       class="btn btn-sm btn-{% if user.is_active %}secondary{% else %}success{% endif %}"
+                                       title="{% if user.is_active %}Desactiver{% else %}Activer{% endif %}"
+                                       onclick="return confirm('Voulez-vous vraiment modifier le statut de cet utilisateur ?')">
+                                        <i class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:user_delete' user.id %}" 
+                                       class="btn btn-sm btn-danger" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">Aucun utilisateur trouve</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

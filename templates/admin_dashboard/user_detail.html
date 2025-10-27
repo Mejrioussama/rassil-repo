@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} - Details{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:user_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour a la liste
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    {% if profile_user.profile.avatar %}
+                        <img src="{{ profile_user.profile.avatar.url }}" alt="Avatar" 
+                             class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" 
+                             style="width: 150px; height: 150px; font-size: 48px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h3>{{ profile_user.username }}</h3>
+                    
+                    {% if profile_user.profile.role == 'admin' %}
+                        <span class="badge bg-danger mb-3">
+                            <i class="fas fa-crown"></i> Administrateur
+                        </span>
+                    {% else %}
+                        <span class="badge bg-primary mb-3">
+                            <i class="fas fa-user"></i> Utilisateur
+                        </span>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="{% url 'admin_dashboard:user_edit' profile_user.id %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        <a href="{% url 'admin_dashboard:user_delete' profile_user.id %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-info-circle"></i> Informations detaillees</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%"><i class="fas fa-id-badge"></i> ID</th>
+                            <td>{{ profile_user.id }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Nom d'utilisateur</th>
+                            <td>{{ profile_user.username }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-envelope"></i> Email</th>
+                            <td>{{ profile_user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-id-card"></i> Nom complet</th>
+                            <td>{{ profile_user.get_full_name|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-crown"></i> Role</th>
+                            <td>
+                                {% if profile_user.profile.role == 'admin' %}
+                                    <span class="badge bg-danger">Administrateur</span>
+                                {% else %}
+                                    <span class="badge bg-primary">Utilisateur</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-toggle-on"></i> Statut</th>
+                            <td>
+                                {% if profile_user.is_active %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactif</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-phone"></i> Telephone</th>
+                            <td>{{ profile_user.profile.phone|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-birthday-cake"></i> Date de naissance</th>
+                            <td>{{ profile_user.profile.date_of_birth|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-calendar"></i> Date d'inscription</th>
+                            <td>{{ profile_user.date_joined|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th><i class="fas fa-clock"></i> Derniere connexion</th>
+                            <td>{{ profile_user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+                        </tr>
+                    </table>
+                    
+                    {% if profile_user.profile.bio %}
+                        <hr>
+                        <h5><i class="fas fa-comment"></i> Biographie</h5>
+                        <p>{{ profile_user.profile.bio }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

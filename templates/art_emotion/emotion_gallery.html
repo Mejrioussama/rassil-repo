@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Galerie d'Émotions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .emotion-filter {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+    }
+    
+    .emotion-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        margin: 0.25rem;
+        border-radius: 2rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .emotion-badge:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .emotion-badge.active {
+        font-weight: bold;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .emotion-joy { background-color: #FFF3CD; color: #856404; }
+    .emotion-sadness { background-color: #D1ECF1; color: #0C5460; }
+    .emotion-anger { background-color: #F8D7DA; color: #721C24; }
+    .emotion-surprise { background-color: #D4EDDA; color: #155724; }
+    .emotion-fear { background-color: #E2E3E5; color: #383D41; }
+    .emotion-disgust { background-color: #D6D8D9; color: #1B1E21; }
+    .emotion-neutral { background-color: #E9ECEF; color: #495057; }
+    .emotion-nostalgia { background-color: #D6D8D9; color: #1B1E21; }
+    .emotion-calmness { background-color: #CCE5FF; color: #004085; }
+    
+    .artwork-card {
+        margin-bottom: 2rem;
+        transition: all 0.3s;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .artwork-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    
+    .artwork-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+    
+    .artwork-emotions {
+        padding: 0.5rem;
+        background-color: #f8f9fa;
+    }
+    
+    .emotion-pill {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        margin: 0.1rem;
+        border-radius: 1rem;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ title }}</h1>
+        <a href="{% url 'art_emotion:upload_and_analyze' %}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Télécharger et Analyser
+        </a>
+    </div>
+    
+    <!-- Emotion filter -->
+    <div class="emotion-filter">
+        <h4>Filtrer par émotion</h4>
+        <div>
+            <a href="{% url 'art_emotion:emotion_gallery' %}" class="emotion-badge {% if not selected_emotion %}active{% endif %}">
+                Toutes les émotions
+            </a>
+            {% for emotion in emotions %}
+            <a href="{% url 'art_emotion:emotion_gallery_filtered' emotion.name %}" 
+               class="emotion-badge emotion-{{ emotion.name }} {% if selected_emotion == emotion.name %}active{% endif %}">
+                {{ emotion.name|title }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Artworks grid -->
+    <div class="row">
+        {% if artworks %}
+            {% for artwork in artworks %}
+            <div class="col-md-4">
+                <div class="artwork-card">
+                    <a href="{% url 'galerie_management:artwork_detail' artwork.id %}">
+                        <img src="{{ artwork.image.url }}" alt="{{ artwork.title }}" class="artwork-image">
+                    </a>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ artwork.title }}</h5>
+                        <p class="card-text">{{ artwork.description|truncatechars:100 }}</p>
+                    </div>
+                    <div class="artwork-emotions">
+                        {% for ae in artwork.artworkemotion_set.all|dictsortreversed:"score"|slice:":3" %}
+                        <span class="emotion-pill emotion-{{ ae.emotion.name }}">
+                            {{ ae.emotion.name|title }}: {{ ae.score|floatformat:2 }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center p-5">
+                    <i class="fas fa-info-circle fa-3x mb-3"></i>
+                    <h4>Aucune œuvre d'art n'a encore été analysée pour les émotions.</h4>
+                    <p class="mb-4">Utilisez le bouton "Télécharger et Analyser" pour ajouter votre première œuvre et découvrir les émotions qu'elle évoque.</p>
+                    <a href="{% url 'art_emotion:upload_and_analyze' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-upload"></i> Télécharger et Analyser une Image
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

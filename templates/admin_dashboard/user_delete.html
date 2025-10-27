@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer - {{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:user_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour a la liste
+        </a>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Confirmer la suppression</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-warning"></i> Attention !</h5>
+                        <p>Vous etes sur le point de supprimer l'utilisateur :</p>
+                        <hr>
+                        <p class="mb-0"><strong>{{ profile_user.username }}</strong> ({{ profile_user.email }})</p>
+                    </div>
+                    
+                    <p class="text-muted">Cette action est irreversible et supprimera :</p>
+                    <ul class="text-muted">
+                        <li>Le compte utilisateur</li>
+                        <li>Le profil et toutes les informations associees</li>
+                        <li>Toutes les donnees liees a cet utilisateur</li>
+                    </ul>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash"></i> Oui, supprimer definitivement
+                            </button>
+                            <a href="{% url 'admin_dashboard:user_detail' profile_user.id %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Non, annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
